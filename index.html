@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DANTE — Portfolio Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050505;
+  --surface: rgba(255,255,255,0.028);
+  --surface-hover: rgba(255,255,255,0.055);
+  --border: rgba(255,255,255,0.07);
+  --border-hover: rgba(255,255,255,0.18);
+  --text: #f0f0f0;
+  --muted: rgba(255,255,255,0.35);
+  --green: #00ff9d;
+  --red: #ff3b5c;
+  --gold: #ffd700;
+  --purple: #7c3aed;
+  --blue: #4f8ef7;
+  --orange: #f97316;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.orb1{width:700px;height:700px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(124,58,237,.12) 0%,transparent 65%)}
+.orb2{width:500px;height:500px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(0,255,157,.06) 0%,transparent 65%)}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:28px 28px 56px}
+
+/* HEADER */
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-name{font-size:13px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:var(--muted)}
+.brand-name b{color:var(--gold)}
+.brand-dot{width:5px;height:5px;border-radius:50%;background:var(--border)}
+.brand-sub{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.18)}
+.header-r{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.market-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:12px;font-family:'Space Mono',monospace}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.live-dot.open{background:var(--green);animation:livePulse 2s infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,157,.5)}50%{box-shadow:0 0 0 5px rgba(0,255,157,0)}}
+.mkt-label{color:var(--muted)}
+.mkt-clock{color:var(--text)}
+.mkt-countdown{font-size:11px;color:rgba(255,215,0,.7);font-family:'Space Mono',monospace}
+
+/* API SETUP */
+.api-setup{background:rgba(255,215,0,.04);border:1px solid rgba(255,215,0,.18);border-radius:12px;padding:14px 18px;margin-bottom:20px;display:none;align-items:center;gap:14px;animation:slideDown .4s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.api-label{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold);white-space:nowrap;text-transform:uppercase}
+.api-setup input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color .2s}
+.api-setup input:focus{border-color:rgba(255,215,0,.4)}
+.api-setup input::placeholder{color:var(--muted);font-size:11px}
+.api-btn{background:var(--gold);color:#000;border:none;border-radius:8px;padding:8px 18px;font-weight:800;font-size:12px;letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:opacity .2s}
+.api-btn:hover{opacity:.85}
+.api-hint{font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* REFRESH BAR */
+.refresh-track{height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:24px}
+.refresh-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--purple),var(--gold));border-radius:2px;transition:width 1s linear}
+
+/* SECTION HEAD */
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.sec-title{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sec-line{flex:1;height:1px;background:var(--border)}
+
+/* MARKET PULSE STRIP */
+.pulse-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.pulse-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;backdrop-filter:blur(20px);transition:border-color .2s,background .2s;position:relative;overflow:hidden}
+.pulse-card:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.pulse-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.pulse-spy::before{background:linear-gradient(90deg,#4f8ef7,#7c3aed)}
+.pulse-qqq::before{background:linear-gradient(90deg,#7c3aed,#f97316)}
+.pulse-iwm::before{background:linear-gradient(90deg,#10b981,#4f8ef7)}
+.pulse-dia::before{background:linear-gradient(90deg,var(--gold),#f97316)}
+.pulse-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:'Space Mono',monospace}
+.pulse-name{font-size:10px;color:rgba(255,255,255,.25);margin-bottom:10px}
+.pulse-price{font-size:22px;font-weight:700;font-family:'Space Mono',monospace;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.pulse-chg{font-size:12px;font-family:'Space Mono',monospace}
+
+/* HOLDINGS GRID */
+.holdings{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px;margin-bottom:28px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;backdrop-filter:blur(20px);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease;position:relative;overflow:hidden;opacity:0;animation:cardIn .5s ease forwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card:hover{transform:translateY(-3px);border-color:var(--border-hover);box-shadow:0 24px 48px rgba(0,0,0,.5);background:var(--surface-hover)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0}
+.c-ai::before{background:linear-gradient(90deg,#4f8ef7,#7c3aed)}
+.c-ev::before{background:linear-gradient(90deg,#ef4444,#f97316)}
+.c-fin::before{background:linear-gradient(90deg,#06b6d4,#3b82f6)}
+.c-hth::before{background:linear-gradient(90deg,#10b981,#06b6d4)}
+.c-drn::before{background:linear-gradient(90deg,var(--gold),#f97316)}
+.c-idx::before{background:linear-gradient(90deg,#8b5cf6,#4f8ef7)}
+.c-lev::before{background:linear-gradient(90deg,#f43f5e,#8b5cf6)}
+.c-com::before{background:linear-gradient(90deg,#b45309,#d97706)}
+.card.spot{border-color:rgba(255,215,0,.25);background:rgba(255,215,0,.03)}
+.card.spot:hover{border-color:rgba(255,215,0,.45);box-shadow:0 24px 48px rgba(255,215,0,.08)}
+.spot-tag{position:absolute;top:12px;right:12px;font-size:8px;font-weight:800;letter-spacing:1.5px;color:var(--gold);background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.25);border-radius:4px;padding:2px 7px;text-transform:uppercase}
+.flash-g{animation:fG .55s ease !important}
+.flash-r{animation:fR .55s ease !important}
+@keyframes fG{0%,100%{background:var(--surface);border-color:var(--border)}40%{background:rgba(0,255,157,.07);border-color:rgba(0,255,157,.35)}}
+@keyframes fR{0%,100%{background:var(--surface);border-color:var(--border)}40%{background:rgba(255,59,92,.07);border-color:rgba(255,59,92,.35)}}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.ticker{font-size:21px;font-weight:700;font-family:'Space Mono',monospace;letter-spacing:-.5px;line-height:1}
+.co{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.3;max-width:170px}
+.cat-tag{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:4px;padding:3px 8px;margin-top:6px;display:inline-block}
+.price-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.price{font-size:30px;font-weight:700;font-family:'Space Mono',monospace;letter-spacing:-1.5px;line-height:1;transition:color .4s ease}
+.chg-wrap{text-align:right}
+.chg-d,.chg-p{display:block;font-family:'Space Mono',monospace}
+.chg-d{font-size:14px;font-weight:600}
+.chg-p{font-size:13px;margin-top:1px}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+
+/* 52-WEEK RANGE BAR */
+.range-section{margin-bottom:14px}
+.range-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.range-track{height:3px;background:rgba(255,255,255,.07);border-radius:3px;position:relative}
+.range-fill{height:100%;border-radius:3px;position:absolute;left:0;top:0;transition:width .6s ease}
+.range-dot{width:7px;height:7px;border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .6s ease}
+.range-vals{display:flex;justify-content:space-between;font-size:9px;font-family:'Space Mono',monospace;color:rgba(255,255,255,.3);margin-top:4px}
+
+/* EARNINGS RADAR */
+.earnings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:28px}
+.earn-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;transition:border-color .2s}
+.earn-card:hover{border-color:var(--border-hover)}
+.earn-ticker{font-size:13px;font-weight:700;font-family:'Space Mono',monospace;color:var(--blue);margin-bottom:6px;letter-spacing:1px}
+.earn-date{font-size:16px;font-weight:600;margin-bottom:3px}
+.earn-countdown{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:6px}
+.earn-meta{display:flex;gap:8px;flex-wrap:wrap}
+.earn-tag{font-size:9px;letter-spacing:1px;text-transform:uppercase;border-radius:4px;padding:2px 7px;border:1px solid}
+.earn-confirmed{color:var(--green);border-color:rgba(0,255,157,.3);background:rgba(0,255,157,.06)}
+.earn-estimated{color:var(--muted);border-color:var(--border);background:transparent}
+.earn-bmo{color:rgba(255,215,0,.8);border-color:rgba(255,215,0,.25);background:rgba(255,215,0,.05)}
+.earn-amc{color:rgba(79,142,247,.8);border-color:rgba(79,142,247,.25);background:rgba(79,142,247,.05)}
+.earn-loading{color:var(--muted);font-size:12px;padding:6px 0}
+
+/* INSTITUTIONAL */
+.inst{background:linear-gradient(135deg,rgba(255,215,0,.04) 0%,rgba(124,58,237,.04) 100%);border:1px solid rgba(255,215,0,.2);border-radius:18px;padding:26px 28px;margin-bottom:28px;position:relative;overflow:hidden}
+.inst::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,215,0,.08) 0%,transparent 65%);pointer-events:none}
+.inst-hdr{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.inst-badge{background:var(--gold);color:#000;font-size:9px;font-weight:900;letter-spacing:2px;padding:4px 10px;border-radius:4px;text-transform:uppercase;white-space:nowrap}
+.inst-title{font-size:19px;font-weight:700}
+.inst-sub{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.inst-stat{background:rgba(0,0,0,.35);border:1px solid rgba(255,215,0,.12);border-radius:10px;padding:14px 16px;transition:border-color .2s}
+.inst-stat:hover{border-color:rgba(255,215,0,.3)}
+.inst-val{font-size:22px;font-weight:700;font-family:'Space Mono',monospace;color:var(--gold);margin-bottom:4px;letter-spacing:-.5px}
+.inst-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.inst-analysis{padding-top:16px;border-top:1px solid rgba(255,215,0,.1);font-size:13px;color:rgba(255,255,255,.6);line-height:1.7}
+.inst-analysis b{color:rgba(255,215,0,.9);font-weight:600}
+.inst-analysis ul{margin:10px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:5px}
+
+/* WHAT TO WATCH */
+.watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px;margin-bottom:28px}
+.watch-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.watch-ticker{font-size:13px;font-weight:700;font-family:'Space Mono',monospace;color:var(--blue);margin-bottom:8px;letter-spacing:1px}
+.watch-card ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.watch-card li{font-size:12px;color:rgba(255,255,255,.5);line-height:1.4;padding-left:14px;position:relative}
+.watch-card li::before{content:'→';position:absolute;left:0;color:var(--muted)}
+
+/* ECONOMIC CALENDAR */
+.econ-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:28px}
+.econ-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;transition:border-color .2s}
+.econ-card:hover{border-color:var(--border-hover)}
+.econ-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}
+.econ-event{font-size:13px;font-weight:600;line-height:1.35;flex:1}
+.econ-impact{font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+.econ-high{color:#ff3b5c;background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.25)}
+.econ-medium{color:var(--orange);background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2)}
+.econ-low{color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.econ-date{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px}
+.econ-stats{display:flex;gap:14px}
+.econ-stat{display:flex;flex-direction:column;gap:2px}
+.econ-stat-lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.econ-stat-val{font-size:13px;font-weight:600;font-family:'Space Mono',monospace}
+.econ-empty{color:var(--muted);font-size:12px;grid-column:1/-1;padding:12px 0}
+
+/* NEWS */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:28px}
+.news-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-decoration:none;color:inherit;display:block;transition:all .2s ease;cursor:pointer}
+.news-card:hover{border-color:var(--border-hover);background:var(--surface-hover);transform:translateY(-1px)}
+.news-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;gap:8px}
+.news-tick{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase;white-space:nowrap}
+.news-src{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;text-align:right}
+.news-hl{font-size:13px;line-height:1.45;color:rgba(255,255,255,.8)}
+.news-time{font-size:10px;color:var(--muted);margin-top:8px;font-family:'Space Mono',monospace}
+.news-empty{color:var(--muted);font-size:13px;grid-column:1/-1;text-align:center;padding:20px}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.ft{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.12)}
+
+@media(max-width:900px){
+  .pulse-strip{grid-template-columns:repeat(2,1fr)}
+  .econ-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .wrap{padding:16px 14px 48px}
+  .holdings{grid-template-columns:1fr 1fr}
+  .header-r{flex-direction:column;align-items:flex-end;gap:6px}
+  .api-setup{flex-wrap:wrap}
+  .pulse-strip{grid-template-columns:repeat(2,1fr)}
+  .watch-grid{grid-template-columns:1fr}
+  .news-grid{grid-template-columns:1fr}
+  .earnings-grid{grid-template-columns:repeat(2,1fr)}
+  .econ-grid{grid-template-columns:1fr}
+  .inst-title{font-size:15px}
+  .inst-grid{grid-template-columns:repeat(2,1fr)}
+  .brand-sub{display:none}
+}
+@media(max-width:480px){
+  .holdings{grid-template-columns:1fr}
+  .pulse-strip{grid-template-columns:repeat(2,1fr)}
+  .earnings-grid{grid-template-columns:1fr 1fr}
+  .pulse-price{font-size:18px}
+  .price{font-size:26px}
+  .inst-grid{grid-template-columns:1fr 1fr}
+  .inst-val{font-size:18px}
+  .mkt-countdown{display:none}
+  .market-pill{padding:5px 10px;font-size:11px}
+}
+@media(max-width:360px){
+  .wrap{padding:12px 10px 40px}
+  .holdings{grid-template-columns:1fr}
+  .earnings-grid{grid-template-columns:1fr}
+  .pulse-strip{grid-template-columns:1fr 1fr}
+  .inst-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-name"><b>DANTE</b></div>
+      <div class="brand-dot"></div>
+      <div class="brand-sub">Portfolio Intelligence</div>
+    </div>
+    <div class="header-r">
+      <div class="mkt-countdown" id="mktCountdown"></div>
+      <div class="market-pill">
+        <div class="live-dot" id="liveDot"></div>
+        <span class="mkt-label" id="mktLabel">LOADING</span>
+        <span class="mkt-clock" id="mktClock">--:--:-- ET</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="api-setup" id="apiSetup">
+    <div class="api-label">Finnhub Key</div>
+    <input type="password" id="apiInput"
+      placeholder="Get free key → finnhub.io → Dashboard → copy API key → paste here" />
+    <button class="api-btn" id="apiBtn">CONNECT</button>
+    <div class="api-hint">finnhub.io · free · 60/min</div>
+  </div>
+
+  <div class="refresh-track"><div class="refresh-fill" id="rfill"></div></div>
+
+  <div class="sec-head"><div class="sec-title">Market Pulse</div><div class="sec-line"></div></div>
+  <div class="pulse-strip">
+    <div class="pulse-card pulse-spy">
+      <div class="pulse-label">SPY</div>
+      <div class="pulse-name">S&amp;P 500</div>
+      <div class="pulse-price" id="pp-SPY">$--.--</div>
+      <div class="pulse-chg"  id="pc-SPY" style="color:var(--muted)">--%</div>
+    </div>
+    <div class="pulse-card pulse-qqq">
+      <div class="pulse-label">QQQ</div>
+      <div class="pulse-name">Nasdaq 100</div>
+      <div class="pulse-price" id="pp-QQQ">$--.--</div>
+      <div class="pulse-chg"  id="pc-QQQ" style="color:var(--muted)">--%</div>
+    </div>
+    <div class="pulse-card pulse-iwm">
+      <div class="pulse-label">IWM</div>
+      <div class="pulse-name">Russell 2000</div>
+      <div class="pulse-price" id="pp-IWM">$--.--</div>
+      <div class="pulse-chg"  id="pc-IWM" style="color:var(--muted)">--%</div>
+    </div>
+    <div class="pulse-card pulse-dia">
+      <div class="pulse-label">DIA</div>
+      <div class="pulse-name">Dow Jones</div>
+      <div class="pulse-price" id="pp-DIA">$--.--</div>
+      <div class="pulse-chg"  id="pc-DIA" style="color:var(--muted)">--%</div>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">Holdings</div><div class="sec-line"></div></div>
+  <div class="holdings" id="holdingsGrid"></div>
+
+  <div class="sec-head"><div class="sec-title">Earnings Radar</div><div class="sec-line"></div></div>
+  <div class="earnings-grid" id="earningsGrid">
+    <div class="earn-loading">Connect API to load earnings dates.</div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">Institutional Activity</div><div class="sec-line"></div></div>
+  <div class="inst">
+    <div class="inst-hdr">
+      <div class="inst-badge">Q1 2026 13F</div>
+      <div class="inst-title">$ONDS — Vanguard Files $196.3M Position</div>
+    </div>
+    <div class="inst-sub">
+      Vanguard reorganized internally — subsidiaries now file separately instead of one combined 13F.
+      Q1 2026 filings reveal total ONDS exposure across all Vanguard entities:
+    </div>
+    <div class="inst-grid">
+      <div class="inst-stat">
+        <div class="inst-val">21,709,230</div>
+        <div class="inst-lbl">Total Shares · Vanguard</div>
+      </div>
+      <div class="inst-stat">
+        <div class="inst-val">$196.3M</div>
+        <div class="inst-lbl">Position Value · Q1 2026</div>
+      </div>
+      <div class="inst-stat">
+        <div class="inst-val" id="ondsPrice">$--</div>
+        <div class="inst-lbl">ONDS Live Price</div>
+      </div>
+      <div class="inst-stat">
+        <div class="inst-val" id="ondsVanguardVal">$196.3M</div>
+        <div class="inst-lbl">Vanguard Est. Value (Live Price)</div>
+      </div>
+    </div>
+    <div class="inst-analysis">
+      <b>What this actually means:</b>
+      <ul>
+        <li><b>Index inclusion signal</b> — at this scale, Vanguard's passive funds almost certainly had to buy ONDS due to Russell 2000/3000 inclusion. Passive funds must hold every stock in their tracked index.</li>
+        <li><b>Automatic demand</b> — every fund tracking that Russell index buys ONDS proportionally. That demand doesn't dry up quarter over quarter.</li>
+        <li><b>Float compression</b> — 21.7M+ shares held off the float. Less supply available = price moves amplified when sentiment turns bullish.</li>
+        <li><b>Analyst follow-on</b> — institutions buy first, analysts cover second, retail follows third. You're ahead of that cycle.</li>
+        <li><b>Structural tailwind, not a short-term catalyst</b> — doesn't pop tomorrow, but the foundation is stronger than 99% of small-caps at this market cap.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">What to Watch</div><div class="sec-line"></div></div>
+  <div class="watch-grid">
+    <div class="watch-card">
+      <div class="watch-ticker">$NVDA · $AMD</div>
+      <ul>
+        <li>AI capex from Microsoft, Google, Meta, Amazon earnings calls</li>
+        <li>TSMC quarterly results (semiconductor supply signal)</li>
+        <li>China chip export restriction updates</li>
+        <li>NVDA data center revenue growth rate (accelerating or cooling)</li>
+        <li>AMD MI-series GPU competitive traction vs NVDA H100/H200</li>
+      </ul>
+    </div>
+    <div class="watch-card">
+      <div class="watch-ticker">$TSLA</div>
+      <ul>
+        <li>Quarterly delivery + production numbers</li>
+        <li>Robotaxi / FSD regulatory milestones</li>
+        <li>Elon headlines (DOGE, politics affect sentiment directly)</li>
+        <li>Tesla Energy / Megapack revenue as % of total</li>
+        <li>EV price war: BYD, GM, Ford competitive pressure</li>
+      </ul>
+    </div>
+    <div class="watch-card">
+      <div class="watch-ticker">$SOFI</div>
+      <ul>
+        <li>Fed rate decisions — lower rates = mortgage/refi volume boom for SOFI</li>
+        <li>Member growth + product cross-sell metrics each quarter</li>
+        <li>Student loan refinancing volume trends</li>
+        <li>Net interest margin (bank charter profitability signal)</li>
+        <li>Competitive pressure from Chime, Robinhood Banking</li>
+      </ul>
+    </div>
+    <div class="watch-card">
+      <div class="watch-ticker">$HIMS</div>
+      <ul>
+        <li>FDA GLP-1 / compounding pharmacy rulings (existential risk)</li>
+        <li>Novo Nordisk + Eli Lilly supply decisions for Ozempic/Wegovy</li>
+        <li>Subscriber growth rate, especially weight loss category</li>
+        <li>Short interest changes — high short float = squeeze fuel</li>
+        <li>Telehealth regulation updates at federal/state level</li>
+      </ul>
+    </div>
+    <div class="watch-card">
+      <div class="watch-ticker">$ONDS ★</div>
+      <ul>
+        <li>DoD / military drone contract announcements</li>
+        <li>FAA regulation updates (Part 135, BVLOS approvals)</li>
+        <li>National Defense Authorization Act (NDAA) drone budget line</li>
+        <li>Ondas Rail division revenue (automated railroad inspection)</li>
+        <li>Russell 2000 rebalance dates — next: June 2026</li>
+        <li>New 13F filings — who else is entering or building positions</li>
+      </ul>
+    </div>
+    <div class="watch-card">
+      <div class="watch-ticker">$CPER · $QQQ · $BULL</div>
+      <ul>
+        <li>CPER: Copper futures — China industrial demand, green energy buildout</li>
+        <li>QQQ: Nasdaq 100 weight shifts (NVDA, MSFT, AAPL dominate)</li>
+        <li>BULL: 3x S&P 500 — high decay in choppy markets, avoid holding in chop</li>
+        <li>All three: Fed rate path and macro risk-on/risk-off regime</li>
+        <li>CPER: EV adoption + grid infrastructure spending = structural copper demand</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">Economic Calendar</div><div class="sec-line"></div></div>
+  <div class="econ-grid" id="econGrid">
+    <div class="econ-empty">Connect API to load macro events.</div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">Latest News</div><div class="sec-line"></div></div>
+  <div class="news-grid" id="newsGrid">
+    <div class="news-empty">Connect Finnhub API above to load live news.</div>
+  </div>
+
+  <footer>
+    <div class="ft">Dante · Portfolio Intelligence · Auto-refreshes every 30s · Powered by Finnhub</div>
+    <div class="ft">finnhub.io · free tier · 60 req/min</div>
+  </footer>
+
+</div>
+<script>
+// External API data is never set via innerHTML — only textContent and DOM methods.
+
+function safeUrl(url) {
+  try {
+    const u = new URL(String(url ?? ''));
+    return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
+  } catch (_) { return '#'; }
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls)  e.className   = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+// ─────────────────────────────────────────────────
+//  CONFIG
+// ─────────────────────────────────────────────────
+const HOLDINGS = [
+  { t:'NVDA', name:'NVIDIA Corporation',      cat:'AI / Semis',  cls:'c-ai' },
+  { t:'AMD',  name:'Advanced Micro Devices',   cat:'AI / Semis',  cls:'c-ai' },
+  { t:'TSLA', name:'Tesla Inc',                cat:'EV / Tech',   cls:'c-ev' },
+  { t:'SOFI', name:'SoFi Technologies',        cat:'Fintech',     cls:'c-fin' },
+  { t:'HIMS', name:'Hims & Hers Health',       cat:'Health',      cls:'c-hth' },
+  { t:'ONDS', name:'Ondas Holdings',           cat:'Drone / Def', cls:'c-drn', spot:true },
+  { t:'QQQ',  name:'Invesco QQQ Trust',        cat:'Index',       cls:'c-idx' },
+  { t:'BULL', name:'Direxion S&P Bull ETF',    cat:'Leveraged',   cls:'c-lev' },
+  { t:'CPER', name:'US Copper Index Fund',     cat:'Commodity',   cls:'c-com' },
+];
+
+const ONDS_VANGUARD_SHARES = 21709230;
+const REFRESH_SECS = 30;
+
+let apiKey = localStorage.getItem('dante_fh_key') || '';
+let cache  = {};
+let metrics = {};
+let refreshElapsed = 0;
+let refreshTimer = null;
+
+// ─────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────
+function init() {
+  renderCards();
+  startClock();
+  document.getElementById('apiBtn').addEventListener('click', saveKey);
+  document.getElementById('apiInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveKey();
+  });
+  if (!apiKey) {
+    document.getElementById('apiSetup').style.display = 'flex';
+  } else {
+    fetchAll();
+    fetchMetrics();
+    fetchEarnings();
+    fetchEconCalendar();
+    startRefreshCycle();
+  }
+}
+
+function saveKey() {
+  const val = document.getElementById('apiInput').value.trim();
+  if (!val) return;
+  apiKey = val;
+  localStorage.setItem('dante_fh_key', apiKey);
+  document.getElementById('apiSetup').style.display = 'none';
+  fetchAll();
+  fetchMetrics();
+  fetchEarnings();
+  fetchEconCalendar();
+  startRefreshCycle();
+}
+
+// ─────────────────────────────────────────────────
+//  RENDER HOLDING CARDS — pure DOM, no innerHTML
+// ─────────────────────────────────────────────────
+function renderCards() {
+  const grid = document.getElementById('holdingsGrid');
+
+  HOLDINGS.forEach((h, i) => {
+    const card = document.createElement('div');
+    card.className = 'card ' + h.cls + (h.spot ? ' spot' : '');
+    card.id = 'card-' + h.t;
+    card.style.animationDelay = (i * 55) + 'ms';
+
+    if (h.spot) {
+      card.appendChild(el('div', 'spot-tag', '★ INSTITUTIONAL'));
+    }
+
+    // top row
+    const top = el('div', 'card-top');
+    const topL = el('div');
+    topL.appendChild(el('div', 'ticker', h.t));
+    topL.appendChild(el('div', 'co', h.name));
+    topL.appendChild(el('div', 'cat-tag', h.cat));
+    top.appendChild(topL);
+    card.appendChild(top);
+
+    // price row
+    const priceRow = el('div', 'price-row');
+    const priceEl  = el('div', 'price', '$--.--');
+    priceEl.id = 'p-' + h.t;
+    const chgWrap = el('div', 'chg-wrap');
+    const chgD = el('span', 'chg-d', '---');
+    chgD.id = 'cd-' + h.t;
+    const chgP = el('span', 'chg-p', '--.-%');
+    chgP.id = 'cp-' + h.t;
+    chgWrap.appendChild(chgD);
+    chgWrap.appendChild(chgP);
+    priceRow.appendChild(priceEl);
+    priceRow.appendChild(chgWrap);
+    card.appendChild(priceRow);
+
+    // 52w range
+    const rangeSection = el('div', 'range-section');
+    rangeSection.appendChild(el('span', 'range-lbl', '52-Week Range'));
+    const track = el('div', 'range-track');
+    const fill  = el('div', 'range-fill');
+    fill.id = 'rf-' + h.t;
+    fill.style.cssText = 'background:rgba(255,255,255,.15);width:0%';
+    const dot = el('div', 'range-dot');
+    dot.id = 'rd-' + h.t;
+    dot.style.cssText = 'background:rgba(255,255,255,.4);left:0%';
+    track.appendChild(fill);
+    track.appendChild(dot);
+    rangeSection.appendChild(track);
+    const rangeVals = el('div', 'range-vals');
+    const rl = el('span', '', '--');
+    rl.id = 'rl-' + h.t;
+    const rh = el('span', '', '--');
+    rh.id = 'rh-' + h.t;
+    rangeVals.appendChild(rl);
+    rangeVals.appendChild(rh);
+    rangeSection.appendChild(rangeVals);
+    card.appendChild(rangeSection);
+
+    // sparkline
+    const sparkWrap = el('div', 'spark-wrap');
+    const canvas = document.createElement('canvas');
+    canvas.id = 'spark-' + h.t;
+    canvas.width = 96;
+    canvas.height = 38;
+    sparkWrap.appendChild(canvas);
+    card.appendChild(sparkWrap);
+
+    grid.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────────
+//  FETCH QUOTES
+// ─────────────────────────────────────────────────
+async function fetchAll() {
+  if (!apiKey) return;
+
+  const holdingResults = await Promise.allSettled(
+    HOLDINGS.map(h => fetchQuote(h.t))
+  );
+
+  holdingResults.forEach((r, i) => {
+    const h = HOLDINGS[i];
+    if (r.status === 'fulfilled' && r.value && r.value.c > 0) {
+      const prev = cache[h.t];
+      cache[h.t] = r.value;
+      updateCard(h, r.value, prev);
+      if (h.t === 'ONDS') updateOndsInstitutional(r.value.c);
+    }
+  });
+
+  // Pulse extras (SPY, IWM, DIA — QQQ reused from holdings)
+  const pulseExtras = ['SPY', 'IWM', 'DIA'];
+  const pulseResults = await Promise.allSettled(pulseExtras.map(t => fetchQuote(t)));
+  pulseResults.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value && r.value.c > 0) {
+      updatePulse(pulseExtras[i], r.value);
+    }
+  });
+  if (cache['QQQ']) updatePulse('QQQ', cache['QQQ']);
+
+  if (holdingResults.some(r => r.status === 'fulfilled')) fetchNews();
+}
+
+async function fetchQuote(ticker) {
+  const url = 'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(ticker) +
+              '&token=' + encodeURIComponent(apiKey);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+// ─────────────────────────────────────────────────
+//  UPDATE PULSE CARD
+// ─────────────────────────────────────────────────
+function updatePulse(ticker, q) {
+  const priceEl = document.getElementById('pp-' + ticker);
+  const chgEl   = document.getElementById('pc-' + ticker);
+  if (!priceEl || !chgEl) return;
+  const isPos = q.d >= 0;
+  const sign  = isPos ? '+' : '';
+  priceEl.textContent = '$' + q.c.toFixed(2);
+  chgEl.textContent   = sign + q.dp.toFixed(2) + '%';
+  chgEl.style.color   = isPos ? 'var(--green)' : 'var(--red)';
+}
+
+// ─────────────────────────────────────────────────
+//  UPDATE HOLDING CARD
+// ─────────────────────────────────────────────────
+function updateCard(h, q, prev) {
+  const isPos = q.d >= 0;
+  const sign  = isPos ? '+' : '';
+  const pEl   = document.getElementById('p-' + h.t);
+  const cdEl  = document.getElementById('cd-' + h.t);
+  const cpEl  = document.getElementById('cp-' + h.t);
+  const card  = document.getElementById('card-' + h.t);
+
+  if (pEl)  { pEl.textContent  = '$' + q.c.toFixed(2); pEl.className = 'price ' + (isPos ? 'pos' : 'neg'); }
+  if (cdEl) { cdEl.textContent = sign + '$' + Math.abs(q.d).toFixed(2); cdEl.className = 'chg-d ' + (isPos ? 'pos' : 'neg'); }
+  if (cpEl) { cpEl.textContent = sign + q.dp.toFixed(2) + '%'; cpEl.className = 'chg-p ' + (isPos ? 'pos' : 'neg'); }
+
+  if (metrics[h.t]) updateRangeBar(h.t, q.c, metrics[h.t]);
+
+  if (prev && card && prev.c !== q.c) {
+    const up = q.c > prev.c;
+    card.classList.remove('flash-g', 'flash-r');
+    void card.offsetWidth;
+    card.classList.add(up ? 'flash-g' : 'flash-r');
+    setTimeout(() => card.classList.remove('flash-g', 'flash-r'), 600);
+  }
+
+  drawSpark(h.t, q, isPos);
+}
+
+// ─────────────────────────────────────────────────
+//  52-WEEK RANGE
+// ─────────────────────────────────────────────────
+async function fetchMetrics() {
+  if (!apiKey) return;
+  await Promise.allSettled(
+    HOLDINGS.map(async h => {
+      try {
+        const url  = 'https://finnhub.io/api/v1/stock/metric?symbol=' + encodeURIComponent(h.t) +
+                     '&metric=all&token=' + encodeURIComponent(apiKey);
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data?.metric) {
+          metrics[h.t] = { high52: data.metric['52WeekHigh'], low52: data.metric['52WeekLow'] };
+          if (cache[h.t]) updateRangeBar(h.t, cache[h.t].c, metrics[h.t]);
+        }
+      } catch (_) {}
+    })
+  );
+}
+
+function updateRangeBar(ticker, price, m) {
+  if (!m?.high52 || !m?.low52) return;
+  const range = m.high52 - m.low52;
+  if (range <= 0) return;
+  const pct   = Math.min(100, Math.max(0, ((price - m.low52) / range) * 100));
+  const color = pct > 70 ? 'var(--green)' : pct > 40 ? 'var(--blue)' : 'var(--red)';
+
+  const fillEl = document.getElementById('rf-' + ticker);
+  const dotEl  = document.getElementById('rd-' + ticker);
+  const lowEl  = document.getElementById('rl-' + ticker);
+  const highEl = document.getElementById('rh-' + ticker);
+
+  if (fillEl) { fillEl.style.width = pct + '%'; fillEl.style.background = color; }
+  if (dotEl)  { dotEl.style.left = pct + '%'; dotEl.style.background = color; }
+  if (lowEl)  lowEl.textContent  = '$' + m.low52.toFixed(2);
+  if (highEl) highEl.textContent = '$' + m.high52.toFixed(2);
+}
+
+// ─────────────────────────────────────────────────
+//  ONDS INSTITUTIONAL
+// ─────────────────────────────────────────────────
+function updateOndsInstitutional(price) {
+  const priceEl = document.getElementById('ondsPrice');
+  const valEl   = document.getElementById('ondsVanguardVal');
+  if (priceEl) priceEl.textContent = '$' + price.toFixed(2);
+  if (valEl)   valEl.textContent   = '$' + (ONDS_VANGUARD_SHARES * price / 1e6).toFixed(1) + 'M';
+}
+
+// ─────────────────────────────────────────────────
+//  EARNINGS RADAR
+// ─────────────────────────────────────────────────
+async function fetchEarnings() {
+  if (!apiKey) return;
+  const today = new Date();
+  const in90  = new Date(today.getTime() + 90 * 86400 * 1000);
+  const from  = today.toISOString().split('T')[0];
+  const to    = in90.toISOString().split('T')[0];
+
+  const results = await Promise.allSettled(
+    HOLDINGS.map(async h => {
+      const url  = 'https://finnhub.io/api/v1/calendar/earnings?symbol=' + encodeURIComponent(h.t) +
+                   '&from=' + from + '&to=' + to + '&token=' + encodeURIComponent(apiKey);
+      const res  = await fetch(url);
+      const data = await res.json();
+      return { ticker: h.t, data };
+    })
+  );
+
+  const grid  = document.getElementById('earningsGrid');
+  grid.textContent = '';
+
+  const items = [];
+  results.forEach(r => {
+    if (r.status !== 'fulfilled') return;
+    const { ticker, data } = r.value;
+    const list = data?.earningsCalendar;
+    if (Array.isArray(list) && list.length > 0) items.push({ ticker, entry: list[0] });
+  });
+
+  items.sort((a, b) => new Date(a.entry.date) - new Date(b.entry.date));
+
+  if (items.length === 0) {
+    grid.appendChild(el('div', 'earn-loading', 'No earnings found in the next 90 days.'));
+    return;
+  }
+
+  items.forEach(({ ticker, entry }) => {
+    const card       = el('div', 'earn-card');
+    const date       = new Date(entry.date + 'T00:00:00');
+    const daysAway   = Math.ceil((date - new Date()) / 86400000);
+    const dateStr    = date.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    const isConf     = entry.hour && entry.hour !== 'na';
+    const when       = entry.hour === 'bmo' ? 'BMO' : entry.hour === 'amc' ? 'AMC' : null;
+    const cdText     = daysAway === 0 ? 'Today' : daysAway === 1 ? 'Tomorrow' : 'In ' + daysAway + ' days';
+
+    card.appendChild(el('div', 'earn-ticker', '$' + ticker));
+    card.appendChild(el('div', 'earn-date', dateStr));
+    card.appendChild(el('div', 'earn-countdown', cdText));
+
+    const meta = el('div', 'earn-meta');
+    meta.appendChild(el('span', 'earn-tag ' + (isConf ? 'earn-confirmed' : 'earn-estimated'),
+                        isConf ? 'Confirmed' : 'Est.'));
+    if (when) meta.appendChild(el('span', 'earn-tag ' + (when === 'BMO' ? 'earn-bmo' : 'earn-amc'), when));
+    if (entry.epsEstimate != null) {
+      meta.appendChild(el('span', 'earn-tag earn-estimated', 'EPS est: $' + Number(entry.epsEstimate).toFixed(2)));
+    }
+    card.appendChild(meta);
+    grid.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────────
+//  ECONOMIC CALENDAR
+// ─────────────────────────────────────────────────
+async function fetchEconCalendar() {
+  if (!apiKey) return;
+  try {
+    const url  = 'https://finnhub.io/api/v1/calendar/economic?token=' + encodeURIComponent(apiKey);
+    const res  = await fetch(url);
+    const data = await res.json();
+    renderEconCalendar(data?.economicCalendar || []);
+  } catch (_) {
+    document.getElementById('econGrid').textContent = '';
+    document.getElementById('econGrid').appendChild(
+      el('div', 'econ-empty', 'Could not load economic calendar.')
+    );
+  }
+}
+
+function renderEconCalendar(events) {
+  const grid  = document.getElementById('econGrid');
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const in14  = new Date(today.getTime() + 14 * 86400 * 1000);
+
+  const filtered = events
+    .filter(e => {
+      if (e.country !== 'US') return false;
+      const d = new Date(e.time + 'T00:00:00');
+      return d >= today && d <= in14;
+    })
+    .sort((a, b) => new Date(a.time) - new Date(b.time));
+
+  grid.textContent = '';
+
+  if (filtered.length === 0) {
+    grid.appendChild(el('div', 'econ-empty', 'No US economic events found in the next 14 days.'));
+    return;
+  }
+
+  filtered.forEach(e => {
+    const card   = el('div', 'econ-card');
+    const top    = el('div', 'econ-top');
+    const impact = (e.impact || 'low').toLowerCase();
+
+    top.appendChild(el('div', 'econ-event', e.event || 'Economic Event'));
+    top.appendChild(el('div', 'econ-impact econ-' + impact, impact.toUpperCase()));
+    card.appendChild(top);
+
+    const date    = new Date(e.time + 'T00:00:00');
+    const dateStr = date.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    card.appendChild(el('div', 'econ-date', dateStr));
+
+    const stats = el('div', 'econ-stats');
+    if (e.estimate != null) stats.appendChild(makeEconStat('Estimate', fmtEcon(e.estimate, e.unit)));
+    if (e.prev     != null) stats.appendChild(makeEconStat('Previous', fmtEcon(e.prev, e.unit)));
+    if (e.actual   != null) {
+      const s = makeEconStat('Actual', fmtEcon(e.actual, e.unit));
+      s.querySelector('.econ-stat-val').style.color = 'var(--green)';
+      stats.appendChild(s);
+    }
+    if (stats.children.length > 0) card.appendChild(stats);
+    grid.appendChild(card);
+  });
+}
+
+function makeEconStat(label, value) {
+  const wrap = el('div', 'econ-stat');
+  wrap.appendChild(el('div', 'econ-stat-lbl', label));
+  wrap.appendChild(el('div', 'econ-stat-val', value));
+  return wrap;
+}
+
+function fmtEcon(val, unit) {
+  if (val == null) return '--';
+  return Number(val).toFixed(2) + (unit || '');
+}
+
+// ─────────────────────────────────────────────────
+//  SPARKLINE
+// ─────────────────────────────────────────────────
+function drawSpark(ticker, q, isPos) {
+  const canvas = document.getElementById('spark-' + ticker);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const N = 24;
+  const move = q.c - q.o;
+  const rng  = (q.h - q.l) || Math.abs(move) || 1;
+  const pts  = [];
+
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    pts.push(Math.max(q.l, Math.min(q.h, q.o + move * t + (Math.random() - 0.5) * rng * 0.22)));
+  }
+  pts[0] = q.o; pts[N] = q.c;
+
+  const min = Math.min(...pts), max = Math.max(...pts);
+  const span = max - min || 1;
+  const color    = isPos ? '#00ff9d' : '#ff3b5c';
+  const colorRgb = isPos ? '0,255,157' : '255,59,92';
+
+  ctx.clearRect(0, 0, W, H);
+  const yOf = p => H - ((p - min) / span) * (H - 4) - 2;
+
+  ctx.beginPath();
+  pts.forEach((p, i) => { const x = (i/N)*W; i===0 ? ctx.moveTo(x,yOf(p)) : ctx.lineTo(x,yOf(p)); });
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(' + colorRgb + ',.18)');
+  grad.addColorStop(1, 'rgba(' + colorRgb + ',0)');
+  ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p, i) => { const x = (i/N)*W; i===0 ? ctx.moveTo(x,yOf(p)) : ctx.lineTo(x,yOf(p)); });
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(W - 2, yOf(pts[N]), 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+}
+
+// ─────────────────────────────────────────────────
+//  MARKET CLOCK
+// ─────────────────────────────────────────────────
+function startClock() { tick(); setInterval(tick, 1000); }
+
+function tick() {
+  const now = new Date();
+  const et  = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const h = et.getHours(), m = et.getMinutes(), s = et.getSeconds(), d = et.getDay();
+  const wd    = d >= 1 && d <= 5;
+  const isOpen= wd && (h > 9 || (h===9 && m>=30)) && h < 16;
+  const isPre = wd && h >= 4 && (h < 9 || (h===9 && m < 30));
+  const isAH  = wd && h >= 16 && h < 20;
+  const pad   = n => String(n).padStart(2, '0');
+
+  document.getElementById('mktClock').textContent = pad(h) + ':' + pad(m) + ':' + pad(s) + ' ET';
+
+  const dot    = document.getElementById('liveDot');
+  const lbl    = document.getElementById('mktLabel');
+  const cntdwn = document.getElementById('mktCountdown');
+
+  if (isOpen) {
+    dot.className = 'live-dot open';
+    lbl.textContent = 'NYSE OPEN';
+    cntdwn.textContent = 'Closes in ' + fmtCD((16*3600) - (h*3600 + m*60 + s));
+  } else if (isPre) {
+    dot.className = 'live-dot';
+    lbl.textContent = 'PRE-MARKET';
+    cntdwn.textContent = 'Opens in ' + fmtCD((9*3600+30*60) - (h*3600 + m*60 + s));
+  } else if (isAH) {
+    dot.className = 'live-dot';
+    lbl.textContent = 'AFTER HRS';
+    cntdwn.textContent = '';
+  } else {
+    dot.className = 'live-dot';
+    lbl.textContent = 'CLOSED';
+    cntdwn.textContent = '';
+  }
+}
+
+function fmtCD(s) {
+  if (s <= 0) return '0m';
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  if (h > 0) return h + 'h ' + m + 'm';
+  if (m > 0) return m + 'm ' + String(sec).padStart(2,'0') + 's';
+  return sec + 's';
+}
+
+// ─────────────────────────────────────────────────
+//  REFRESH CYCLE
+// ─────────────────────────────────────────────────
+function startRefreshCycle() {
+  clearInterval(refreshTimer);
+  refreshElapsed = 0;
+  const fill = document.getElementById('rfill');
+  refreshTimer = setInterval(() => {
+    refreshElapsed++;
+    if (fill) fill.style.width = ((refreshElapsed / REFRESH_SECS) * 100) + '%';
+    if (refreshElapsed >= REFRESH_SECS) {
+      refreshElapsed = 0;
+      if (fill) fill.style.width = '0%';
+      fetchAll();
+    }
+  }, 1000);
+}
+
+// ─────────────────────────────────────────────────
+//  NEWS — pure DOM construction, no innerHTML for external data
+// ─────────────────────────────────────────────────
+async function fetchNews() {
+  if (!apiKey) return;
+  const grid    = document.getElementById('newsGrid');
+  const tickers = ['ONDS','NVDA','SOFI','HIMS','TSLA','AMD'];
+  const today   = new Date();
+  const weekAgo = new Date(today - 7 * 86400 * 1000);
+  const to      = today.toISOString().split('T')[0];
+  const from    = weekAgo.toISOString().split('T')[0];
+  const allNews = [];
+
+  await Promise.allSettled(
+    tickers.map(async ticker => {
+      try {
+        const url  = 'https://finnhub.io/api/v1/company-news?symbol=' + encodeURIComponent(ticker) +
+                     '&from=' + from + '&to=' + to + '&token=' + encodeURIComponent(apiKey);
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data)) data.slice(0, 3).forEach(item => allNews.push({...item, _ticker: ticker}));
+      } catch (_) {}
+    })
+  );
+
+  allNews.sort((a, b) => b.datetime - a.datetime);
+  grid.textContent = '';
+
+  if (allNews.length === 0) {
+    grid.appendChild(el('div', 'news-empty', 'No recent news found. Refresh shortly.'));
+    return;
+  }
+
+  allNews.slice(0, 12).forEach(item => {
+    const a = document.createElement('a');
+    a.className = 'news-card';
+    a.href = safeUrl(item.url);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+
+    const top  = el('div', 'news-top');
+    const tick = el('div', 'news-tick', '$' + item._ticker);
+    const src  = el('div', 'news-src', String(item.source || '').slice(0, 22));
+    top.appendChild(tick);
+    top.appendChild(src);
+
+    a.appendChild(top);
+    a.appendChild(el('div', 'news-hl', item.headline || 'No headline'));
+    a.appendChild(el('div', 'news-time', timeAgo(item.datetime * 1000)));
+    grid.appendChild(a);
+  });
+}
+
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60)    return s + 's ago';
+  if (s < 3600)  return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago';
+  return Math.floor(s/86400) + 'd ago';
+}
+
+init();
+</script>
+</body>
+</html>
