@@ -252,14 +252,6 @@ footer{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-
     </div>
   </header>
 
-  <div class="api-setup" id="apiSetup">
-    <div class="api-label">Finnhub Key</div>
-    <input type="password" id="apiInput"
-      placeholder="Get free key → finnhub.io → Dashboard → copy API key → paste here" />
-    <button class="api-btn" id="apiBtn">CONNECT</button>
-    <div class="api-hint">finnhub.io · free · 60/min</div>
-  </div>
-
   <div class="refresh-track"><div class="refresh-fill" id="rfill"></div></div>
 
   <div class="sec-head"><div class="sec-title">Market Pulse</div><div class="sec-line"></div></div>
@@ -295,7 +287,7 @@ footer{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-
 
   <div class="sec-head"><div class="sec-title">Earnings Radar</div><div class="sec-line"></div></div>
   <div class="earnings-grid" id="earningsGrid">
-    <div class="earn-loading">Connect API to load earnings dates.</div>
+    <div class="earn-loading">Loading earnings...</div>
   </div>
 
   <div class="sec-head"><div class="sec-title">Institutional Activity</div><div class="sec-line"></div></div>
@@ -405,12 +397,12 @@ footer{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-
 
   <div class="sec-head"><div class="sec-title">Economic Calendar</div><div class="sec-line"></div></div>
   <div class="econ-grid" id="econGrid">
-    <div class="econ-empty">Connect API to load macro events.</div>
+    <div class="econ-empty">Loading macro events...</div>
   </div>
 
   <div class="sec-head"><div class="sec-title">Latest News</div><div class="sec-line"></div></div>
   <div class="news-grid" id="newsGrid">
-    <div class="news-empty">Connect Finnhub API above to load live news.</div>
+    <div class="news-empty">Loading news...</div>
   </div>
 
   <footer>
@@ -441,52 +433,30 @@ function el(tag, cls, text) {
 // ─────────────────────────────────────────────────
 const HOLDINGS = [
   { t:'NVDA', name:'NVIDIA Corporation',      cat:'AI / Semis',  cls:'c-ai' },
-  { t:'AMD',  name:'Advanced Micro Devices',   cat:'AI / Semis',  cls:'c-ai' },
-  { t:'TSLA', name:'Tesla Inc',                cat:'EV / Tech',   cls:'c-ev' },
-  { t:'SOFI', name:'SoFi Technologies',        cat:'Fintech',     cls:'c-fin' },
-  { t:'HIMS', name:'Hims & Hers Health',       cat:'Health',      cls:'c-hth' },
-  { t:'ONDS', name:'Ondas Holdings',           cat:'Drone / Def', cls:'c-drn', spot:true },
-  { t:'QQQ',  name:'Invesco QQQ Trust',        cat:'Index',       cls:'c-idx' },
-  { t:'BULL', name:'Direxion S&P Bull ETF',    cat:'Leveraged',   cls:'c-lev' },
-  { t:'CPER', name:'US Copper Index Fund',     cat:'Commodity',   cls:'c-com' },
+  { t:'AMD',  name:'Advanced Micro Devices',  cat:'AI / Semis',  cls:'c-ai' },
+  { t:'TSLA', name:'Tesla Inc',               cat:'EV / Tech',   cls:'c-ev' },
+  { t:'SOFI', name:'SoFi Technologies',       cat:'Fintech',     cls:'c-fin' },
+  { t:'HIMS', name:'Hims & Hers Health',      cat:'Health',      cls:'c-hth' },
+  { t:'ONDS', name:'Ondas Holdings',          cat:'Drone / Def', cls:'c-drn', spot:true },
+  { t:'QQQ',  name:'Invesco QQQ Trust',       cat:'Index',       cls:'c-idx' },
+  { t:'BULL', name:'Direxion S&P Bull 3x ETF',cat:'Leveraged',   cls:'c-lev' },
+  { t:'CPER', name:'US Copper Index Fund',    cat:'Commodity',   cls:'c-com' },
 ];
 
 const ONDS_VANGUARD_SHARES = 21709230;
 const REFRESH_SECS = 30;
 
-let apiKey = localStorage.getItem('dante_fh_key') || '';
-let cache  = {};
-let metrics = {};
+let priceCache = {};
+let metrics    = {};
 let refreshElapsed = 0;
-let refreshTimer = null;
+let refreshTimer   = null;
 
 // ─────────────────────────────────────────────────
-//  INIT
+//  INIT — loads immediately, no key needed
 // ─────────────────────────────────────────────────
 function init() {
   renderCards();
   startClock();
-  document.getElementById('apiBtn').addEventListener('click', saveKey);
-  document.getElementById('apiInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') saveKey();
-  });
-  if (!apiKey) {
-    document.getElementById('apiSetup').style.display = 'flex';
-  } else {
-    fetchAll();
-    fetchMetrics();
-    fetchEarnings();
-    fetchEconCalendar();
-    startRefreshCycle();
-  }
-}
-
-function saveKey() {
-  const val = document.getElementById('apiInput').value.trim();
-  if (!val) return;
-  apiKey = val;
-  localStorage.setItem('dante_fh_key', apiKey);
-  document.getElementById('apiSetup').style.display = 'none';
   fetchAll();
   fetchMetrics();
   fetchEarnings();
@@ -574,8 +544,6 @@ function renderCards() {
 //  FETCH QUOTES
 // ─────────────────────────────────────────────────
 async function fetchAll() {
-  if (!apiKey) return;
-
   const holdingResults = await Promise.allSettled(
     HOLDINGS.map(h => fetchQuote(h.t))
   );
@@ -583,14 +551,13 @@ async function fetchAll() {
   holdingResults.forEach((r, i) => {
     const h = HOLDINGS[i];
     if (r.status === 'fulfilled' && r.value && r.value.c > 0) {
-      const prev = cache[h.t];
-      cache[h.t] = r.value;
+      const prev = priceCache[h.t];
+      priceCache[h.t] = r.value;
       updateCard(h, r.value, prev);
       if (h.t === 'ONDS') updateOndsInstitutional(r.value.c);
     }
   });
 
-  // Pulse extras (SPY, IWM, DIA — QQQ reused from holdings)
   const pulseExtras = ['SPY', 'IWM', 'DIA'];
   const pulseResults = await Promise.allSettled(pulseExtras.map(t => fetchQuote(t)));
   pulseResults.forEach((r, i) => {
@@ -598,15 +565,13 @@ async function fetchAll() {
       updatePulse(pulseExtras[i], r.value);
     }
   });
-  if (cache['QQQ']) updatePulse('QQQ', cache['QQQ']);
+  if (priceCache['QQQ']) updatePulse('QQQ', priceCache['QQQ']);
 
   if (holdingResults.some(r => r.status === 'fulfilled')) fetchNews();
 }
 
 async function fetchQuote(ticker) {
-  const url = 'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(ticker) +
-              '&token=' + encodeURIComponent(apiKey);
-  const res = await fetch(url);
+  const res = await fetch('/api/quote?symbol=' + encodeURIComponent(ticker));
   if (!res.ok) throw new Error(res.status);
   return res.json();
 }
@@ -657,13 +622,10 @@ function updateCard(h, q, prev) {
 //  52-WEEK RANGE
 // ─────────────────────────────────────────────────
 async function fetchMetrics() {
-  if (!apiKey) return;
   await Promise.allSettled(
     HOLDINGS.map(async h => {
       try {
-        const url  = 'https://finnhub.io/api/v1/stock/metric?symbol=' + encodeURIComponent(h.t) +
-                     '&metric=all&token=' + encodeURIComponent(apiKey);
-        const res  = await fetch(url);
+        const res  = await fetch('/api/metric?symbol=' + encodeURIComponent(h.t));
         const data = await res.json();
         if (data?.metric) {
           metrics[h.t] = { high52: data.metric['52WeekHigh'], low52: data.metric['52WeekLow'] };
@@ -706,7 +668,6 @@ function updateOndsInstitutional(price) {
 //  EARNINGS RADAR
 // ─────────────────────────────────────────────────
 async function fetchEarnings() {
-  if (!apiKey) return;
   const today = new Date();
   const in90  = new Date(today.getTime() + 90 * 86400 * 1000);
   const from  = today.toISOString().split('T')[0];
@@ -714,9 +675,7 @@ async function fetchEarnings() {
 
   const results = await Promise.allSettled(
     HOLDINGS.map(async h => {
-      const url  = 'https://finnhub.io/api/v1/calendar/earnings?symbol=' + encodeURIComponent(h.t) +
-                   '&from=' + from + '&to=' + to + '&token=' + encodeURIComponent(apiKey);
-      const res  = await fetch(url);
+      const res  = await fetch(`/api/earnings?symbol=${encodeURIComponent(h.t)}&from=${from}&to=${to}`);
       const data = await res.json();
       return { ticker: h.t, data };
     })
@@ -769,10 +728,8 @@ async function fetchEarnings() {
 //  ECONOMIC CALENDAR
 // ─────────────────────────────────────────────────
 async function fetchEconCalendar() {
-  if (!apiKey) return;
   try {
-    const url  = 'https://finnhub.io/api/v1/calendar/economic?token=' + encodeURIComponent(apiKey);
-    const res  = await fetch(url);
+    const res  = await fetch('/api/econ');
     const data = await res.json();
     renderEconCalendar(data?.economicCalendar || []);
   } catch (_) {
@@ -956,7 +913,6 @@ function startRefreshCycle() {
 //  NEWS — pure DOM construction, no innerHTML for external data
 // ─────────────────────────────────────────────────
 async function fetchNews() {
-  if (!apiKey) return;
   const grid    = document.getElementById('newsGrid');
   const tickers = ['ONDS','NVDA','SOFI','HIMS','TSLA','AMD'];
   const today   = new Date();
@@ -968,9 +924,7 @@ async function fetchNews() {
   await Promise.allSettled(
     tickers.map(async ticker => {
       try {
-        const url  = 'https://finnhub.io/api/v1/company-news?symbol=' + encodeURIComponent(ticker) +
-                     '&from=' + from + '&to=' + to + '&token=' + encodeURIComponent(apiKey);
-        const res  = await fetch(url);
+        const res  = await fetch(`/api/news?symbol=${encodeURIComponent(ticker)}&from=${from}&to=${to}`);
         const data = await res.json();
         if (Array.isArray(data)) data.slice(0, 3).forEach(item => allNews.push({...item, _ticker: ticker}));
       } catch (_) {}
